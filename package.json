@@ -1,0 +1,26 @@
+{
+  "name": "ui-review-pin",
+  "version": "1.0.0",
+  "description": "Zero-dependency DOM Pin Feedback & UI Review Mode tool for collecting AI-ready UI instructions directly from any web page.",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "keywords": [
+    "ui-review",
+    "feedback",
+    "dom-inspector",
+    "ai-prompt",
+    "prototype"
+  ],
+  "license": "MIT"
+}
