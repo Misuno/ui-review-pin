@@ -10,6 +10,7 @@
       __initialized: false,
       init: function () {},
       setReviewMode: function () {},
+      setPinsVisible: function () {},
       getUniqueSelector: function () { return ""; },
       getPins: function () { return []; },
       getAiPayload: function () { return []; },
@@ -92,6 +93,11 @@
   background: linear-gradient(180deg, #e89226 0%, #c97312 100%);
   border-color: #f6ad55;
   color: #14161a;
+}
+.ui-review-btn.is-off {
+  opacity: 0.55;
+  color: #8c94a6;
+  border-style: dashed;
 }
 
 .ui-review-count-badge {
@@ -629,6 +635,7 @@
 
   const state = {
     uiReviewMode: false,
+    pinsVisible: true,
     pins: [],
     nextId: 1,
     listFilter: "all",
@@ -992,6 +999,7 @@
     dock.setAttribute("data-ui-review-ignore", "true");
     dock.innerHTML = `
       <button type="button" class="ui-review-btn" data-review-toggle title="Режим визуального комментирования (Alt+R)">✎ Review</button>
+      <button type="button" class="ui-review-btn" data-review-pins-toggle aria-pressed="true" title="Скрыть метки комментариев">👁 Метки</button>
       <button type="button" class="ui-review-btn" data-review-list title="Открыть список заметок">
         <span>💬</span>
         <span class="ui-review-count-badge" data-review-count>0</span>
@@ -1122,6 +1130,21 @@
     });
     if (!state.uiReviewMode) {
       hideHoverInspector();
+    }
+  }
+
+  function setPinsVisible(visible) {
+    state.pinsVisible = Boolean(visible);
+    if (dom.pinsLayer) {
+      dom.pinsLayer.style.display = state.pinsVisible ? "" : "none";
+    }
+    document.querySelectorAll("[data-review-pins-toggle]").forEach((btn) => {
+      btn.classList.toggle("is-off", !state.pinsVisible);
+      btn.setAttribute("aria-pressed", state.pinsVisible ? "true" : "false");
+      btn.title = state.pinsVisible ? "Скрыть метки комментариев" : "Показать метки комментариев";
+    });
+    if (state.pinsVisible) {
+      scheduleRenderPins();
     }
   }
 
@@ -1322,6 +1345,10 @@
 
   function renderPins() {
     if (!dom.pinsLayer) return;
+    if (!state.pinsVisible) {
+      dom.pinsLayer.replaceChildren();
+      return;
+    }
     const currentScreen = getCurrentScreen();
     const fragment = document.createDocumentFragment();
 
@@ -1508,6 +1535,10 @@
 
       if (target.closest("[data-review-toggle]")) {
         setReviewMode(!state.uiReviewMode);
+        return;
+      }
+      if (target.closest("[data-review-pins-toggle]")) {
+        setPinsVisible(!state.pinsVisible);
         return;
       }
       if (target.closest("[data-review-list]")) {
@@ -1758,6 +1789,7 @@
     __initialized: true,
     init,
     setReviewMode,
+    setPinsVisible,
     getUniqueSelector,
     getPins: () => state.pins.slice(),
     getAiPayload: buildAiPayload,

@@ -37,6 +37,7 @@ export interface UiReviewApi {
   __initialized: boolean;
   init(userConfig?: UiReviewConfig): void;
   setReviewMode(enabled: boolean): void;
+  setPinsVisible(visible: boolean): void;
   getUniqueSelector(element: Element): string;
   getPins(): ReviewPin[];
   getAiPayload(): AiReviewPin[];
